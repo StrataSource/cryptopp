@@ -14,9 +14,10 @@
 #include "misc.h"
 #include "stdcpp.h"
 
-// For _xgetbv on Microsoft 32-bit and 64-bit Intel platforms
+// For _xgetbv and __cpuidex on Microsoft 32-bit and 64-bit Intel platforms (including clang-cl)
 // https://github.com/weidai11/cryptopp/issues/972
-#if (CRYPTOPP_MSC_VERSION >= 1600) && (defined(_M_IX86) || defined(_M_X64))
+#if ((CRYPTOPP_MSC_VERSION >= 1600) || defined(CRYPTOPP_MSVC_CLANG_VERSION)) && (defined(_M_IX86) || defined(_M_X64))
+# include <intrin.h>
 # include <immintrin.h>
 #endif
 
@@ -392,9 +393,9 @@ word64 XGetBV(word32 num)
 #if defined(CRYPTOPP_DISABLE_ASM)
 	return 0;
 
-// Visual Studio 2010 SP1 and above, 32 and 64-bit
+// Visual Studio 2010 SP1 and above, and clang-cl, 32 and 64-bit
 // https://github.com/weidai11/cryptopp/issues/972
-#elif defined(CRYPTOPP_MSC_VERSION) && (_MSC_FULL_VER >= 160040219)
+#elif (defined(CRYPTOPP_MSC_VERSION) && (_MSC_FULL_VER >= 160040219)) || defined(CRYPTOPP_MSVC_CLANG_VERSION)
 
 	return _xgetbv(num);
 
@@ -460,8 +461,8 @@ bool CpuId(word32 func, word32 subfunc, word32 output[4])
 	output[0] = output[1] = output[2] = output[3] = 0;
 	return false;
 
-// Visual Studio 2010 and above, 32 and 64-bit
-#elif defined(CRYPTOPP_MSC_VERSION) && ((CRYPTOPP_MSC_VERSION >= 1600))
+// Visual Studio 2010 and above, and clang-cl, 32 and 64-bit
+#elif (defined(CRYPTOPP_MSC_VERSION) && ((CRYPTOPP_MSC_VERSION >= 1600))) || defined(CRYPTOPP_MSVC_CLANG_VERSION)
 
 	__cpuidex((int *)output, func, subfunc);
 	return true;
